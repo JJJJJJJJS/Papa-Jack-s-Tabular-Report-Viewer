@@ -11,6 +11,12 @@ A lightweight Lightning Web Component that embeds any standard Salesforce report
 - Shows a row count and a scrollable table for large result sets
 - Handles loading, empty, and error states gracefully
 
+## Example
+<img width="1705" height="735" alt="Example" src="https://github.com/user-attachments/assets/0a7c5589-c673-4bcc-b24f-412511996387" />
+
+## Configuration
+<img width="1722" height="747" alt="Configuration" src="https://github.com/user-attachments/assets/ccd12b1e-07b9-4032-8919-b2a9a8dc3fb0" />
+
 ## Files included
 
 ```
