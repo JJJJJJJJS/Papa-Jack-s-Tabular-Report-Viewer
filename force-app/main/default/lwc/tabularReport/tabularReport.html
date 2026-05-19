@@ -1,0 +1,69 @@
+<template>
+    <lightning-card title={cardTitle} icon-name="standard:report">
+        <div class="slds-p-around_medium">
+
+            <!-- ── Active report filters ─────────────────────────────────── -->
+            <template lwc:if={hasFilters}>
+                <div class="filter-strip slds-m-bottom_small">
+                    <lightning-icon icon-name="utility:filter" size="xx-small" class="slds-m-right_xx-small"></lightning-icon>
+                    <span class="slds-text-body_small slds-text-color_weak slds-m-right_x-small">Filters:</span>
+                    <template for:each={activeFilters} for:item="filter">
+                        <lightning-badge key={filter.id} label={filter.label} class="slds-m-right_xx-small"></lightning-badge>
+                    </template>
+                </div>
+            </template>
+
+            <!-- ── Loading spinner ───────────────────────────────────────── -->
+            <template lwc:if={isLoading}>
+                <div class="slds-align_absolute-center slds-p-around_large">
+                    <lightning-spinner alternative-text="Loading report data…" size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <!-- ── Error banner ──────────────────────────────────────────── -->
+            <template lwc:if={error}>
+                <div class="slds-notify slds-notify_alert slds-alert_error" role="alert">
+                    <lightning-icon icon-name="utility:error" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                    <h2>{error}</h2>
+                </div>
+            </template>
+
+            <!-- ── Data table ────────────────────────────────────────────── -->
+            <template lwc:if={hasData}>
+                <div class="table-wrapper">
+                    <lightning-datatable
+                        key-field="__rowIndex"
+                        data={tableData}
+                        columns={tableColumns}
+                        hide-checkbox-column
+                        column-widths-mode="auto"
+                        wrap-text-max-lines="2"
+                        resize-column-disabled="false"
+                    ></lightning-datatable>
+                </div>
+                <div class="slds-p-top_x-small slds-text-body_small slds-text-color_weak slds-text-align_right">
+                    {rowCountLabel}
+                </div>
+            </template>
+
+            <!-- ── No rows returned ──────────────────────────────────────── -->
+            <template lwc:if={showNoResults}>
+                <div class="slds-illustration slds-p-around_large slds-text-align_center">
+                    <lightning-icon icon-name="standard:report" size="large" class="slds-m-bottom_small"></lightning-icon>
+                    <p class="slds-text-color_weak slds-m-top_small">This report returned no rows.</p>
+                </div>
+            </template>
+
+            <!-- ── No report configured ──────────────────────────────────── -->
+            <template lwc:if={showEmptyState}>
+                <div class="slds-illustration slds-p-around_large slds-text-align_center">
+                    <lightning-icon icon-name="utility:settings" size="large" class="slds-m-bottom_small"></lightning-icon>
+                    <p class="slds-text-color_weak slds-m-top_small">
+                        No report configured. Set a <strong>Default Report ID</strong> in the component properties.
+                    </p>
+                </div>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

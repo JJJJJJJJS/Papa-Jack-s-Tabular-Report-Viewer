@@ -1,0 +1,22 @@
+/* ── Active filter strip ─────────────────────────────────────────────────── */
+
+.filter-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+/* ── Data table wrapper ──────────────────────────────────────────────────── */
+
+.table-wrapper {
+    border-top: 1px solid #e5e5e5;
+    overflow: auto;
+    max-height: 32rem;
+}
+
+/* ── Illustration icons ──────────────────────────────────────────────────── */
+
+.slds-illustration lightning-icon {
+    opacity: 0.5;
+}
