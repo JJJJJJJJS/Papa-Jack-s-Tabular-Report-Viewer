@@ -20,7 +20,8 @@
                 name="filterColumn"
                 type="String"
                 label="Filter By Current Record"
-                description="Report column API name to filter by the current record ID (e.g. ACCOUNT_ID, OPPORTUNITY_ID). Only applies on Record Pages. Leave blank to show the full report."
+                datasource="apex://ReportFilterFieldPicklist"
+                description="Select a lookup field to filter the report by the current record. Only applies on Record Pages. Leave blank to show the full report."
             />
         </targetConfig>
     </targetConfigs>
