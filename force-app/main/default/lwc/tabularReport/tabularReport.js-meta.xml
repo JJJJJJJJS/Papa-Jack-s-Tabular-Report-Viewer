@@ -16,6 +16,12 @@
                 label="Default Report ID"
                 description="The Salesforce Report ID to display. Find the ID in the report URL after opening it in Salesforce."
             />
+            <property
+                name="filterColumn"
+                type="String"
+                label="Filter By Current Record"
+                description="Report column API name to filter by the current record ID (e.g. ACCOUNT_ID, OPPORTUNITY_ID). Only applies on Record Pages. Leave blank to show the full report."
+            />
         </targetConfig>
     </targetConfigs>
 </LightningComponentBundle>

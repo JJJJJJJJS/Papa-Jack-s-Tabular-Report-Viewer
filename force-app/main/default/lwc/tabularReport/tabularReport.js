@@ -8,6 +8,19 @@ export default class TabularReport extends LightningElement {
     /** Set in Lightning App Builder via the "Default Report ID" property. */
     @api reportId;
 
+    /**
+     * Automatically populated by Salesforce when placed on a Record Page.
+     * Used as the filter value when filterColumn is configured.
+     */
+    @api recordId;
+
+    /**
+     * Report column API name to filter by the current record ID.
+     * Set in App Builder (e.g. ACCOUNT_ID, OPPORTUNITY_ID).
+     * Leave blank to run the report without an extra filter.
+     */
+    @api filterColumn;
+
     // ── Private tracked state ────────────────────────────────────────────────
 
     @track isLoading         = false;
@@ -35,7 +48,13 @@ export default class TabularReport extends LightningElement {
         this.activeFilters      = [];
         this.selectedReportName = undefined;
 
-        runReport({ reportId: id })
+        const filterValue = (this.filterColumn && this.recordId) ? this.recordId : null;
+
+        runReport({
+            reportId:     id,
+            filterColumn: this.filterColumn || null,
+            filterValue:  filterValue
+        })
             .then(result => {
                 this.selectedReportName = result.reportName;
                 this.activeFilters      = result.filters || [];

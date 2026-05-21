@@ -43,23 +43,52 @@ public with sharing class ReportViewerController {
     /**
      * @description Runs a report synchronously and returns its structure and data.
      *              Not cacheable – every call re-executes the report so data is fresh.
-     * @param  reportId  Salesforce Report record Id (15 or 18 char).
-     * @return           ReportResult containing column definitions, data rows and
-     *                   active filter descriptions.
+     * @param  reportId      Salesforce Report record Id (15 or 18 char).
+     * @param  filterColumn  Optional report column API name to add a runtime filter on
+     *                       (e.g. 'ACCOUNT_ID'). Pass null to run without extra filter.
+     * @param  filterValue   The value to match against filterColumn (e.g. a record Id).
+     * @return               ReportResult containing column definitions, data rows and
+     *                       active filter descriptions.
      */
     @AuraEnabled
-    public static ReportResult runReport(String reportId) {
+    public static ReportResult runReport(String reportId, String filterColumn, String filterValue) {
         if (String.isBlank(reportId)) {
             throw new AuraHandledException('A Report ID is required.');
         }
 
         try {
-            // refreshCache = true ensures we never read a stale cached result
-            Reports.ReportResults results = Reports.ReportManager.runReport(reportId, true);
+            Reports.ReportResults results = String.isNotBlank(filterColumn) && String.isNotBlank(filterValue)
+                ? runReportWithFilter(reportId, filterColumn, filterValue)
+                : Reports.ReportManager.runReport(reportId, true);
+
             return buildResult(results);
         } catch (Exception e) {
             throw new AuraHandledException(e.getMessage());
         }
+    }
+
+    /**
+     * @description Describes the report, appends a runtime filter override, then runs it.
+     *              This mirrors the "Filter By" behaviour of the standard Report Chart component.
+     */
+    private static Reports.ReportResults runReportWithFilter(
+        String reportId,
+        String filterColumn,
+        String filterValue
+    ) {
+        Reports.ReportDescribeResult describe = Reports.ReportManager.describeReport(reportId);
+        Reports.ReportMetadata metadata = describe.getReportMetadata();
+
+        Reports.ReportFilter filter = new Reports.ReportFilter();
+        filter.setColumn(filterColumn);
+        filter.setOperator('equals');
+        filter.setValue(filterValue);
+
+        List<Reports.ReportFilter> existingFilters = metadata.getReportFilters();
+        existingFilters.add(filter);
+        metadata.setReportFilters(existingFilters);
+
+        return Reports.ReportManager.runReport(reportId, metadata, true);
     }
 
     // ─────────────────────────────────────────────────────────────────────────
