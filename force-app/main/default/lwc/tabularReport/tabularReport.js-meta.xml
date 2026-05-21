@@ -13,8 +13,9 @@
             <property
                 name="reportId"
                 type="String"
-                label="Default Report ID"
-                description="The Salesforce Report ID to display. Find the ID in the report URL after opening it in Salesforce."
+                label="Report"
+                datasource="apex://ReportPicklist"
+                description="Select the report to display. Type to search by name."
             />
             <property
                 name="filterColumn"
