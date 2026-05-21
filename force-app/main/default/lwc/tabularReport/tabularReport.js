@@ -33,8 +33,9 @@ export default class TabularReport extends LightningElement {
     // ── Lifecycle ────────────────────────────────────────────────────────────
 
     connectedCallback() {
-        if (this.reportId) {
-            this._loadReportData(this.reportId);
+        const id = this._resolveId(this.reportId);
+        if (id) {
+            this._loadReportData(id);
         }
     }
 
@@ -83,6 +84,41 @@ export default class TabularReport extends LightningElement {
             });
     }
 
+    /**
+     * Normalises the reportId value which App Builder may deliver in different
+     * formats depending on whether it was typed manually or selected from the
+     * datasource combobox.
+     *
+     * Handled formats:
+     *   - Plain string:           '00OJ80000012u6tMAA'
+     *   - Stringified DataRow:    '[{value=00OJ80000012u6tMAA}]'
+     *   - Array of objects:       [{value: '00OJ80000012u6tMAA'}]
+     *   - Single object:          {value: '00OJ80000012u6tMAA'}
+     */
+    _resolveId(raw) {
+        if (!raw) return null;
+
+        // Plain string — check if it already looks like a clean Salesforce ID
+        if (typeof raw === 'string') {
+            const trimmed = raw.trim();
+            if (/^[a-zA-Z0-9]{15,18}$/.test(trimmed)) return trimmed;
+            // Stringified format: "[{value=00OJ80000012u6tMAA}]"
+            const match = trimmed.match(/value=([a-zA-Z0-9]{15,18})/);
+            return match ? match[1] : trimmed;
+        }
+
+        // Array format: [{value: '00O...'}]
+        if (Array.isArray(raw) && raw.length > 0) {
+            const first = raw[0];
+            return (typeof first === 'object' && first !== null) ? first.value : first;
+        }
+
+        // Object format: {value: '00O...'}
+        if (typeof raw === 'object') return raw.value || null;
+
+        return null;
+    }
+
     /** Extracts a user-friendly message from an Apex or JS error. */
     _reduceError(err) {
         if (typeof err === 'string') return err;
@@ -116,7 +152,7 @@ export default class TabularReport extends LightningElement {
         return (
             !this.isLoading &&
             !this.error &&
-            !this.reportId
+            !this._resolveId(this.reportId)
         );
     }
 
